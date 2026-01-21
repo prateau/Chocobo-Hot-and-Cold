@@ -221,12 +221,12 @@ def solve(solveur, _game = None):
     if (solveur.verbose):
         game.printResult()
 
-def statsSolveur(solveur, n):
+def statsSolveur(solveur, creatGame, n):
     totalScore = 0
     totalEtapes = 0
     totalDistance = 0
     for k in range(n):
-        game = Game()
+        game = creatGame()
         solve(solveur, game)
         totalScore += game.getScore()
         totalEtapes += game.getNombreEtape()
@@ -234,4 +234,3 @@ def statsSolveur(solveur, n):
     print("moyenne score :", totalScore / k)
     print("moyenne étapes :", totalEtapes / k)
     print("moyenne distance :", totalDistance / k)
-
