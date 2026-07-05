@@ -3,8 +3,8 @@ from enum import Enum
 
 ## Valeurs par défaut
 
-DEFAULT_MAX_X = 12
-DEFAULT_MAX_Y = 30
+DEFAULT_MAX_X = 11
+DEFAULT_MAX_Y = 22
 
 DEFAULT_CERCLE_1 = 2
 DEFAULT_CERCLE_2 = 5
@@ -30,13 +30,29 @@ class Hexagone():
 
     def equals(self, hex):
         return self.x == hex.x and self.y == hex.y
+    
+    def substract(self, hex):
+        q = self.getQ() - hex.getQ()
+        r = self.getR() - hex.getR()
+        parity = r&1
+        return Hexagone(q + (r - parity) / 2, r)
+    
+    def getDistanceToZero(self):
+        return (
+            abs(self.getQ())
+            + abs(self.getR())
+            + abs(self.getS())
+        ) / 2
+    
+    def getDistanceToHex(self, hex):
+        return self.substract(hex).getDistanceToZero()
+    
+    def getPixelCoords(self, width, height):
+        return (width * (self.getQ() + 1/2 * self.getR()), height * 3/4 * self.getR())
+    
+    def toString(self):
+        return "(" + str(self.x) + ", " + str(self.y) + ")"
 
-def axialDistance(hexA, hexB):
-    return (
-        abs(hexA.getQ() - hexB.getQ())
-          + abs(hexA.getQ() + hexA.getR() - hexB.getQ() - hexB.getR())
-          + abs(hexA.getR() - hexB.getR())
-    ) / 2
 
 def getRandomCase(maxX, maxY):
     return Hexagone(randint(1, maxX), randint(1, maxY))
@@ -62,7 +78,7 @@ class Game():
         self.historique = [] # L'historique des essais
 
     def __getDistance(self, hex):
-        return axialDistance(hex, self.__hex)
+        return self.__hex.getDistanceToHex(hex)
     
     def __getResult(self, hex):
         distance = self.__getDistance(hex)
@@ -94,7 +110,7 @@ class Game():
         result = 0
         lastPosition = self.startingPosition
         for k in range(len(self.historique)):
-            result += axialDistance(lastPosition, self.historique[k][0])
+            result += lastPosition.getDistanceToHex(self.historique[k][0])
             lastPosition = self.historique[k][0]
         return result
 

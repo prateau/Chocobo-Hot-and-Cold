@@ -37,7 +37,7 @@ class Grille():
     # Toutes les cases valides en fonction de leur distance
     def getAllDistanceDict(self, _hex):
         return groupBy(
-            lambda hex: axialDistance(hex, _hex),
+            lambda hex: hex.getDistanceToHex(_hex),
             filter(lambda hex: self.getValue(hex) == Valeur.INCONNU, self.getListAllHex())
         )
 
@@ -60,13 +60,13 @@ def updateGagne(grille, _hex):
 
 def updateRien(grille, _hex):
     def lambdaRien(hex):
-        if (axialDistance(hex, _hex) <= grille.game.cercle2):
+        if (hex.getDistanceToHex(_hex) <= grille.game.cercle2):
             grille.setValue(hex, Valeur.PAS_PRESENT)
     grille.iterate(lambdaRien)
 
 def updateCercle2(grille, _hex):
     def lambdaCercle2(hex):
-        distance = axialDistance(hex, _hex)
+        distance = hex.getDistanceToHex(_hex)
         if (distance > grille.game.cercle2):
             grille.setValue(hex, Valeur.PAS_PRESENT)
         if (distance <= grille.game.cercle1):
@@ -75,7 +75,7 @@ def updateCercle2(grille, _hex):
 
 def updateCercle1(grille, _hex):
     def lambdaCercle1(hex):
-        distance = axialDistance(hex, _hex)
+        distance = hex.getDistanceToHex(_hex)
         if (distance > grille.game.cercle1):
             grille.setValue(hex, Valeur.PAS_PRESENT)
         if (distance == 0):
@@ -213,9 +213,13 @@ def solve(solveur, _game = None):
     result = None
     hex = game.getCurrentPosition()
     while result != Result.GAGNE:
-        possibleNextPostions = solveur.getNextPositions(hex)
-        hex = choice(possibleNextPostions)
+        possibleNextPositions = solveur.getNextPositions(hex)
+        hex = choice(possibleNextPositions)
+        if (solveur.verbose):
+            print("Prochaine position : ", hex.toString())
         result = game.guess(hex)
+        if (solveur.verbose):
+            print("Résultat obtenu : ", result)
         solveur.processResult(hex, result)
 
     if (solveur.verbose):
